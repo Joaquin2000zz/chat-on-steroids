@@ -46,6 +46,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { app } from 'electron';
+import { UPDATES_ENABLED } from './fork-policy.js';
 import { logInfo, logWarn } from './logger.js';
 import { APP_VERSION } from './version.js';
 import { isNewer, type UpdateStatus } from '../shared/types.js';
@@ -218,6 +219,10 @@ export async function restoreUpdateHandoff(): Promise<void> {
 }
 
 export function startUpdateChecks(): void {
+  if (!UPDATES_ENABLED) {
+    logInfo('Pinned fork: application updates are disabled.');
+    return;
+  }
   void restoreUpdateHandoff();
   if (recheck) clearInterval(recheck);
   recheck = setInterval(() => void checkForUpdates(), RECHECK_MS);
@@ -255,6 +260,7 @@ export function checkForUpdatesIfStale(now = Date.now()): Promise<void> {
  * from downloading the same installer twice.
  */
 export function checkForUpdates(): Promise<void> {
+  if (!UPDATES_ENABLED) return Promise.resolve();
   if (pass) return pass;
   // The pass, its failure and its retry all belong to the reset they started under.
   const run = passGeneration.run(generation, () => runPass()
@@ -560,6 +566,7 @@ async function download(version: string, name: string, expected: string): Promis
  * The caller quits. This module still never does.
  */
 export function markInstallOnQuit(expectedVersion?: string): boolean {
+  if (!UPDATES_ENABLED) return false;
   if (!staged || (expectedVersion !== undefined && staged.version !== expectedVersion)) return false;
   runAfterInstall = true;
   if (status.notInstalled) set({ notInstalled: null });
@@ -652,6 +659,7 @@ export function onInstallerTakeover(wait: () => Promise<void>): void {
 }
 
 export async function applyStagedUpdate(): Promise<void> {
+  if (!UPDATES_ENABLED) return;
   const ready = staged;
   const relaunch = runAfterInstall;
   staged = null;

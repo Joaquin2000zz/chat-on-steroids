@@ -7104,7 +7104,12 @@ hand-editing staged binaries. Native and editor dependencies need actual runtime
 package, and verify that runtime's relevant flow. An installer exit code or version label is
 insufficient. A dirty-tree snapshot request does not authorize exposing all local Git history.
 
-`update.ts` checks immediately and every six hours with one in-flight pass; opening Settings (`update:refresh`) checks again when the last answer is over ten minutes old. Download to a
+This pinned fork sets `UPDATES_ENABLED=false` in `src/main/fork-policy.ts`: startup and explicit
+update checks do not access the network, update installation is refused, and Companion update
+offers/preparation are disabled. Upgrade by reviewing source and rebuilding. `test/fork-policy.test.ts`
+checks the shipped policy; upstream updater/extension tests mock it on to retain regression coverage.
+
+The upstream `update.ts` implementation, retained behind that policy, checks immediately and every six hours with one in-flight pass; opening Settings (`update:refresh`) checks again when the last answer is over ten minutes old. Download to a
 partial file, verify SHA-256 before staging/adoption, and rehash at ordinary quit before handing
 off. Windows NSIS/Linux AppImage can apply automatically; macOS/DEB present the supported manual
 path, development does not stage. Explicit install may relaunch; ordinary quit does not force

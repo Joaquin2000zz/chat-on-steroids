@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
+vi.mock('../src/main/fork-policy.js', () => ({ UPDATES_ENABLED: true }));
 import { makeTempDir, removeTempDir } from './helpers.js';
 
 let base: string | null = null;

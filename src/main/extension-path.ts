@@ -12,6 +12,7 @@
  */
 
 import { createHash } from 'node:crypto';
+import { UPDATES_ENABLED } from './fork-policy.js';
 import {
   chmodSync,
   copyFileSync,
@@ -361,6 +362,7 @@ export function materializedExtensionBuild(): string | null {
  * extension asks for only when it is idle and about to reload.
  */
 export function extensionUpdateOffer(running: string | null): { build: string } | null {
+  if (!UPDATES_ENABLED) return null;
   // Part of every `/status` answer, so it must never throw: a missing stamp or a partly
   // available Electron simply means there is nothing to offer.
   try {
